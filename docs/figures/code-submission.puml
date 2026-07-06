@@ -1,0 +1,151 @@
+@startuml
+
+box "Front End"
+participant "Front End"
+"Front End"->Hono: Code Submission
+end box
+
+box "Back End"
+participant Hono
+participant Routes
+
+Hono->Routes: POST: /submit
+
+create Stream
+
+Routes ->> Stream: open   
+
+participant Controller
+participant PostgreSQL  
+
+Routes ->> Controller: getProblem(problemId: String)
+
+Controller ->> PostgreSQL: Get Full Problem Requested
+activate PostgreSQL
+PostgreSQL -->> Controller: Problem + files + tests
+deactivate PostgreSQL
+
+Controller -> Controller: flattenAndMask(problemData, false)
+Controller -->> Routes: Return problem data
+
+Routes ->> Controller: testCode(submission)
+Controller -> Controller: compressMultiFileCode\n(sourceCode, problem, runningType)
+
+
+
+
+end box
+
+box "Code Execution"
+participant "Judge0 Server"
+participant "Judge0 PostgreSQL"
+participant Redis
+
+participant "Judge0 Workers"
+Controller ->> "Judge0 Server": createSubmissionBatch(submissions[])
+end box
+
+
+
+
+@enduml
+
+@startuml
+/'Configuration'/
+title Problem Submission\nSequence Diagram
+!pragma teoz true
+
+/'Initial entities'/
+mainframe Problem Submission
+actor "User"
+
+participant "Next.js"
+
+box "Back End"
+participant "Bun Server"
+participant "Hono"
+participant "Controllers"
+participant "better-auth"
+end box
+
+participant "PostgreSQL DB"
+
+box "Code Running"
+participant "Judge0 Server"
+participant "Judge0 PostgreSQL"
+participant "Redis"
+
+participant "Judge0 Workers"
+end box
+
+/'Sequence'/
+"User" ->> "Next.js": "Submit Code" button is pressed
+activate "Next.js"
+"Next.js" ->> "Bun Server": Send POST request to /code/submit on backend
+
+activate "Bun Server"
+"User" <<-- "Next.js": Show in-progress indicator for each test case
+& "Bun Server" -> "Hono": Forward HTTP request to Hono
+deactivate "Bun Server"
+activate "Hono"
+
+"Hono" ->> "better-auth": Validate session and authorisation
+activate "better-auth"
+"better-auth" ->> "PostgreSQL DB": SELECT session
+activate "PostgreSQL DB"
+"better-auth" <<-- "PostgreSQL DB": Matching session
+deactivate "PostgreSQL DB"
+"Hono" <<-- "better-auth": Session state
+deactivate "better-auth"
+
+alt session state is valid
+"Next.js" <<-- "Hono": Respond HTTP request with 202
+"Hono" ->> "Controllers": recordAttempt()
+activate "Controllers"
+"Controllers" ->> "PostgreSQL DB": INSERT INTO ProblemAttempts ...
+deactivate "Controllers"
+activate "PostgreSQL DB"
+deactivate "PostgreSQL DB"
+
+"Hono" ->> "Controllers": getTestCases()
+activate "Controllers"
+"Controllers" ->> "PostgreSQL DB": SELECT * FROM TestCases WHERE problemId = ...
+activate "PostgreSQL DB"
+"Controllers" <<-- "PostgreSQL DB": Matching test cases
+deactivate "PostgreSQL DB"
+"Hono" <<-- "Controllers": Matching test cases
+deactivate "Controllers"
+
+loop for each test case
+"Hono" ->> "Controllers" ++ : createSubmission()
+deactivate "Hono"
+
+"Controllers" ->> "Judge0 Server" --: Send POST request to /submissions on the Judge0 instance
+activate "Judge0 Server"
+"Judge0 Server" ->> "Judge0 Workers": Do some stuff
+deactivate "Judge0 Server"
+activate "Judge0 Workers"
+"Bun Server" <<-- "Judge0 Workers": Send PUT request to /code/submit/complete on the backend
+deactivate "Judge0 Workers"
+
+activate "Bun Server"
+"Bun Server" -> "Hono": Forward HTTP request to Hono
+deactivate "Bun Server"
+activate "Hono"
+"Hono" -> "Controllers": emitTestCaseResult()
+deactivate "Hono"
+activate "Controllers"
+"Next.js" <<-- "Controllers": Emit /test-case-recieve WebSocket handler on client
+deactivate "Controllers"
+end
+"User" <<-- "Next.js": Update test case status
+
+else else
+"Next.js" <<-- "Hono": Respond HTTP request with 401
+activate "Hono"
+"User" <<-- "Next.js": Cancel; show error message
+deactivate "Hono"
+end
+
+deactivate "Next.js"
+@enduml

@@ -1,0 +1,61 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+skinparam linetype polyline
+/'skinparam linetype ortho'/
+
+actor Student as S
+actor Teacher as T
+actor Admin as A
+
+note top of A: Admins cannot change password / forgot password
+
+S <|-- T
+T <|-- A
+
+rectangle System {
+S -- (Log in)
+S -- (Log out)
+S -- (Update code editor settings)
+S -- (View courses)
+S -- (View modules)
+S -- (View activities)
+(View activities) <|-- (Solve problems)
+(Solve problems) <-.- (Run code): <<Extend>>
+(Solve problems) <-.- (Submit code): <<Extend>>
+(View activities) <|-- (Answer lessons)
+(Answer lessons) <-.- (Attempt multiple choice): <<Extend>>
+(Answer lessons) <-.- (Attempt multiple select): <<Extend>>
+(Answer lessons) <-.- (Attempt short answer): <<Extend>>
+S -- (Change password)
+
+T -- (View student grades)
+(View student grades) <-.- (Export grades): <<Extend>>
+T -- (Edit activities)
+(Edit activities) <|-- (Edit lessons)
+
+(Edit activities) <|-up- (Edit problems)
+(Edit problems) <-.up- (Modify test cases): <<Extend>>
+(Edit problems) <-.up- (Set due date): <<Extend>>
+(Edit problems) <-.up- (Add new files): <<Extend>>
+(Create problems) <-.down- (Modify test cases): <<Extend>>
+(Create problems) <-.down- (Set due date): <<Extend>>
+(Create problems) <-.down- (Add new files): <<Extend>>
+(Create activities) <|-- (Create problems)
+
+T -- (Create activities)
+(Create activities) <|-- (Create lessons)
+
+T -- (Delete modules)
+T -- (Create modules)
+T -- (Invite Students)
+
+
+T -- (Create courses)
+
+A -- (Delete courses)
+A -- (Update user roles)
+A -- (Invite educators)
+}
+@enduml

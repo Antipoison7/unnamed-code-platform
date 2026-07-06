@@ -1,0 +1,17 @@
+{
+	"printWidth": 140,
+	"trailingComma": "es5",
+	"endOfLine": "lf",
+	"quoteProps": "consistent",
+	"semi": true,
+	"singleQuote": false,
+	"plugins": ["prettier-plugin-organize-imports", "prettier-plugin-prisma", "prettier-plugin-toml"],
+	"overrides": [
+		{
+			"files": "**/*.toml",
+			"options": {
+				"arrayAutoCollapse": false
+			}
+		}
+	]
+}

@@ -1,0 +1,5 @@
+{
+	"files": [],
+	"references": [{ "path": "./backend" }, { "path": "./frontend" }],
+	"strictNullChecks": true
+}

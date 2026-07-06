@@ -1,0 +1,44 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam roundCorner 20
+
+component "Frontend Component"#fafbfc {
+    component "Full-stack Framework"#f8f9fa {
+	component "Client-side"#line.dotted
+	component "Server-side"#line.dotted
+
+	"Client-side" ..> "Server-side"
+	"Client-side" <.. "Server-side"
+    }
+}
+
+component "Backend Component"#f5faff {
+    component "Backend Application"#b4d7fe {
+	component "Backend Server"#line.dotted
+	component "Web Application Framework"#line.dotted
+	component "Controller Functions"#line.dotted
+	component "Object-Relational Mapping"#line.dotted
+
+	"Backend Server" --> "Web Application Framework"
+	"Backend Server" <-- "Web Application Framework"
+
+	"Web Application Framework" --> "Controller Functions"
+	"Web Application Framework" <-- "Controller Functions"
+
+	"Controller Functions" --> "Object-Relational Mapping"
+	"Controller Functions" <-- "Object-Relational Mapping"
+    }
+
+    "Client-side" .r.> "Backend Server"
+    "Client-side" <.l. "Backend Server"
+
+    component "Code Execution Platform"
+    "Backend Application" ..> "Code Execution Platform"
+    "Backend Application" <.. "Code Execution Platform"
+
+    component "Database"
+    "Object-Relational Mapping" .r.> "Database"
+    "Object-Relational Mapping" <.l. "Database"
+}
+@enduml

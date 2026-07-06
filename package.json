@@ -1,0 +1,26 @@
+{
+	"name": "Unnamed-Code-Platform",
+	"version": "0.1.0",
+	"private": "true",
+	"workspaces": [
+		"frontend",
+		"backend"
+	],
+	"scripts": {
+		"lint": "bun run --filter '*' lint",
+		"lint:tsc": "bun run --filter '*' lint:tsc",
+		"format": "prettier --write \"**/*.{ts,tsx,js,json,md}\""
+	},
+	"devDependencies": {
+		"@eslint/js": "10.0.1",
+		"eslint": "10.6.0",
+		"eslint-plugin-jsdoc": "63.0.10",
+		"jiti": "2.7.0",
+		"prettier": "3.8.5",
+		"prettier-plugin-organize-imports": "4.3.0",
+		"prettier-plugin-prisma": "5.0.0",
+		"prettier-plugin-toml": "2.0.6",
+		"typescript-eslint": "8.62.0"
+	},
+	"dependencies": {}
+}

@@ -1,0 +1,59 @@
+x-logging: &default-logging
+    logging:
+        driver: json-file
+        options:
+            max-size: 100M
+
+services:
+    frontend:
+        build:
+            context: ./frontend
+            dockerfile: Dockerfile
+            target: development
+        ports:
+            - "3000:3000"
+        depends_on:
+            - backend
+        volumes:
+            - ./frontend:/frontend
+            - /frontend/node_modules
+        develop:
+            watch:
+                - action: sync
+                  path: ./frontend
+                  target: /frontend
+
+    backend:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+            target: development
+        ports:
+            - "8070:8070"
+        depends_on:
+            - postgresql
+        volumes:
+            - ./backend:/backend
+            - /backend/node_modules
+        develop:
+            watch:
+                - action: sync
+                  path: ./backend
+                  target: /backend
+
+    postgresql:
+        image: postgres:16-alpine
+        container_name: local_postgres
+        restart: always
+        environment:
+            POSTGRES_USER: myuser
+            POSTGRES_PASSWORD: mysecretpassword
+            POSTGRES_DB: mydatabase
+        ports:
+            - "5433:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+
+volumes:
+    postgres_data:
+
