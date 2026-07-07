@@ -54,6 +54,14 @@ services:
         volumes:
             - postgres_data:/var/lib/postgresql/data
 
+    plantuml:
+        image: plantuml/plantuml:latest
+        restart: no
+        command: "**/*.puml --output-dir renders"
+        volumes:
+            - ./docs:/wd
+        working_dir: /wd
+
 volumes:
     postgres_data:
 
