@@ -1,5 +1,7 @@
 # Use Case Diagram
 
+![Test](figures/renders/use-case.png)
+
 # Use Cases
 
 ## T: Template

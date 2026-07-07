@@ -57,6 +57,7 @@ services:
     plantuml:
         image: plantuml/plantuml:latest
         restart: no
+        user: "${UID}:${GID}"
         command: "**/*.puml --output-dir renders"
         volumes:
             - ./docs:/wd
